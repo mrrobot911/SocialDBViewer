@@ -1,0 +1,12 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../SocialDBViewer.Application/SocialDBViewer.Application.csproj" />
+    <ProjectReference Include="../SocialDBViewer.Infrastructure/SocialDBViewer.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,7 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../SocialDBViewer.Domain/SocialDBViewer.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

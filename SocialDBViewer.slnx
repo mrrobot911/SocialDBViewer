@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SocialDBViewer.Application/SocialDBViewer.Application.csproj" />
+    <Project Path="src/SocialDBViewer.Domain/SocialDBViewer.Domain.csproj" />
+    <Project Path="src/SocialDBViewer.Infrastructure/SocialDBViewer.Infrastructure.csproj" />
+    <Project Path="src/SocialDBViewer.Presentation/SocialDBViewer.Presentation.csproj" />
+  </Folder>
+</Solution>

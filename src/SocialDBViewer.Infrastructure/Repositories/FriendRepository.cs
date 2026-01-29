@@ -1,0 +1,39 @@
+namespace SocialDBViewer.Infrastructure.Repositories;
+
+using Microsoft.EntityFrameworkCore;
+using SocialDBViewer.Application.Interfaces;
+using SocialDBViewer.Domain.Entities;
+using SocialDBViewer.Infrastructure.Data;
+
+public class FriendRepository : IFriendRepository
+{
+    private readonly SocialDbContext _context;
+
+    public FriendRepository(SocialDbContext context)
+    {
+        _context = context;
+    }
+
+    public async Task<List<int>> GetFriendIdsAsync(int userId)
+    {
+        return await _context.Friends
+            .Where(f => (f.FromUserId == userId || f.ToUserId == userId) && f.Status == 2)
+            .Select(f => f.FromUserId == userId ? f.ToUserId : f.FromUserId)
+            .Distinct()
+            .ToListAsync();
+    }
+
+    public async Task<List<Friend>> GetFriendshipOffersAsync(int userId, DateTime sinceDate)
+    {
+        return await _context.Friends
+            .Where(f => f.ToUserId == userId && f.Status == 0 && f.SendDate > sinceDate)
+            .ToListAsync();
+    }
+
+    public async Task<List<Friend>> GetSubscriberRequestsAsync(int userId)
+    {
+        return await _context.Friends
+            .Where(f => f.ToUserId == userId && (f.Status == 0 || f.Status == 1))
+            .ToListAsync();
+    }
+}
