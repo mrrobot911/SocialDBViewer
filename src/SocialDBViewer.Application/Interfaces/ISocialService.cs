@@ -4,5 +4,5 @@ using SocialDBViewer.Application.Dtos;
 
 public interface ISocialService
 {
-    Task<UserContextDto> GetUserContextAsync(string userName);
+    Task<UserContextDto?> GetUserContextAsync(string userName);
 }

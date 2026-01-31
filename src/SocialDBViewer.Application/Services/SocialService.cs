@@ -20,43 +20,42 @@ public class SocialService : ISocialService
         _messageRepository = messageRepository;
     }
 
-    public async Task<UserContextDto> GetUserContextAsync(string userName)
+    public async Task<UserContextDto?> GetUserContextAsync(string userName)
     {
-        var ctx = new UserContextDto();
-
         var user = await _userRepository.GetUserByNameAsync(userName);
         if (user is null)
         {
-            return ctx;
+            return null;
         }
-
-        ctx.User = user;
 
         var friendIds = await _friendRepository.GetFriendIdsAsync(user.UserId);
         var friends = await _userRepository.GetUsersByIdsAsync(friendIds);
 
-        ctx.Friends = friends;
-        ctx.OnlineFriends = friends.Where(f => f.Online).ToList();
+        var onlineFriends = friends.Where(f => f.Online).ToList();
 
         var subs = await _friendRepository.GetSubscriberRequestsAsync(user.UserId);
         var subIds = subs.Select(s => s.FromUserId).Distinct().ToList();
-        ctx.Subscribers = await _userRepository.GetUsersByIdsAsync(subIds);
+        var subscribers = await _userRepository.GetUsersByIdsAsync(subIds);
 
         var offers = await _friendRepository.GetFriendshipOffersAsync(user.UserId, user.LastVisit);
         var offerIds = offers.Select(o => o.FromUserId).Distinct().ToList();
-        ctx.FriendshipOffers = await _userRepository.GetUsersByIdsAsync(offerIds);
+        var friendshipOffers = await _userRepository.GetUsersByIdsAsync(offerIds);
 
         var messages = await _messageRepository.GetMessagesByAuthorIdsAsync(friendIds, user.LastVisit);
         var names = friends.ToDictionary(f => f.UserId, f => f.Name);
 
-        ctx.News = messages.Select(m => new NewsDto
-        {
-            AuthorId = m.AuthorId,
-            AuthorName = names.TryGetValue(m.AuthorId, out var name) ? name : "Unknown",
-            Text = m.Text,
-            Likes = m.Likes,
-        }).ToList();
+        var news = messages.Select(m => new NewsDto(
+            m.AuthorId,
+            names.TryGetValue(m.AuthorId, out var name) ? name : "Unknown",
+            m.Text,
+            m.Likes)).ToList();
 
-        return ctx;
+        return new UserContextDto(
+            user,
+            friends,
+            onlineFriends,
+            subscribers,
+            friendshipOffers,
+            news);
     }
 }

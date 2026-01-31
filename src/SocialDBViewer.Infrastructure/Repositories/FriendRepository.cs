@@ -3,6 +3,7 @@ namespace SocialDBViewer.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using SocialDBViewer.Application.Interfaces;
 using SocialDBViewer.Domain.Entities;
+using SocialDBViewer.Domain.Enums;
 using SocialDBViewer.Infrastructure.Data;
 
 public class FriendRepository : IFriendRepository
@@ -17,7 +18,7 @@ public class FriendRepository : IFriendRepository
     public async Task<List<int>> GetFriendIdsAsync(int userId)
     {
         return await _context.Friends
-            .Where(f => (f.FromUserId == userId || f.ToUserId == userId) && f.Status == 2)
+            .Where(f => (f.FromUserId == userId || f.ToUserId == userId) && f.Status == FriendshipStatus.Accepted)
             .Select(f => f.FromUserId == userId ? f.ToUserId : f.FromUserId)
             .Distinct()
             .ToListAsync();
@@ -26,14 +27,14 @@ public class FriendRepository : IFriendRepository
     public async Task<List<Friend>> GetFriendshipOffersAsync(int userId, DateTime sinceDate)
     {
         return await _context.Friends
-            .Where(f => f.ToUserId == userId && f.Status == 0 && f.SendDate > sinceDate)
+            .Where(f => f.ToUserId == userId && f.Status == FriendshipStatus.Pending && f.SendDate > sinceDate)
             .ToListAsync();
     }
 
     public async Task<List<Friend>> GetSubscriberRequestsAsync(int userId)
     {
         return await _context.Friends
-            .Where(f => f.ToUserId == userId && (f.Status == 0 || f.Status == 1))
+            .Where(f => f.ToUserId == userId && (f.Status == FriendshipStatus.Pending || f.Status == FriendshipStatus.Requested))
             .ToListAsync();
     }
 }

@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using SocialDBViewer.Application.Dtos;
 using SocialDBViewer.Application.Interfaces;
 using SocialDBViewer.Domain.Entities;
+using SocialDBViewer.Domain.ValueObjects;
 using SocialDBViewer.Infrastructure.Data;
 
 public class UserRepository : IUserRepository
@@ -18,7 +19,7 @@ public class UserRepository : IUserRepository
     public async Task<User?> GetUserByNameAsync(string userName)
     {
         return await _context.Users
-            .FirstOrDefaultAsync(u => u.Name.ToLower() == userName.ToLower());
+            .FirstOrDefaultAsync(u => u.Name == new FullName(userName));
     }
 
     public async Task<User?> GetUserByIdAsync(int userId)
@@ -35,12 +36,10 @@ public class UserRepository : IUserRepository
 
         return await _context.Users
             .Where(u => userIds.Contains(u.UserId))
-            .Select(u => new UserInfoDto
-            {
-                UserId = u.UserId,
-                Name = u.Name,
-                Online = u.Online,
-            })
+            .Select(u => new UserInfoDto(
+                u.UserId,
+                u.Name.Full,
+                u.Online))
             .ToListAsync();
     }
 }

@@ -13,7 +13,7 @@ using SocialDBViewer.Infrastructure.Data;
 namespace SocialDBViewer.Infrastructure.Migrations
 {
     [DbContext(typeof(SocialDbContext))]
-    [Migration("20260129102417_InitialCreate")]
+    [Migration("20260130211351_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -37,8 +37,8 @@ namespace SocialDBViewer.Infrastructure.Migrations
                     b.Property<DateTime>("SendDate")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
+                    b.Property<byte>("Status")
+                        .HasColumnType("smallint");
 
                     b.HasKey("FromUserId", "ToUserId");
 
@@ -84,16 +84,16 @@ namespace SocialDBViewer.Infrastructure.Migrations
                     b.Property<DateTime>("DateOfBirth")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("Gender")
-                        .HasColumnType("integer");
+                    b.Property<byte>("Gender")
+                        .HasColumnType("smallint");
 
                     b.Property<DateTime>("LastVisit")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasMaxLength(101)
+                        .HasColumnType("character varying(101)");
 
                     b.Property<bool>("Online")
                         .HasColumnType("boolean");

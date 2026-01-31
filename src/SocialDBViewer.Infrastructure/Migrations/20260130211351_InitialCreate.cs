@@ -19,7 +19,7 @@ namespace SocialDBViewer.Infrastructure.Migrations
                 {
                     FromUserId = table.Column<int>(type: "integer", nullable: false),
                     ToUserId = table.Column<int>(type: "integer", nullable: false),
-                    Status = table.Column<int>(type: "integer", nullable: false),
+                    Status = table.Column<byte>(type: "smallint", nullable: false),
                     SendDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                 },
                 constraints: table =>
@@ -49,8 +49,8 @@ namespace SocialDBViewer.Infrastructure.Migrations
                 {
                     UserId = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    Name = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
-                    Gender = table.Column<int>(type: "integer", nullable: false),
+                    Name = table.Column<string>(type: "character varying(101)", maxLength: 101, nullable: false),
+                    Gender = table.Column<byte>(type: "smallint", nullable: false),
                     DateOfBirth = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     LastVisit = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     Online = table.Column<bool>(type: "boolean", nullable: false),

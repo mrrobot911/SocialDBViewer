@@ -46,7 +46,7 @@ internal static class Program
         {
             var context = await service.GetUserContextAsync(username);
 
-            if (context.User is null)
+            if (context is null)
             {
                 Console.WriteLine($"Пользователь '{username}' не найден.");
                 return;

@@ -3,6 +3,8 @@ namespace SocialDBViewer.Infrastructure.Services;
 using Bogus;
 using Microsoft.EntityFrameworkCore;
 using SocialDBViewer.Domain.Entities;
+using SocialDBViewer.Domain.Enums;
+using SocialDBViewer.Domain.ValueObjects;
 using SocialDBViewer.Infrastructure.Data;
 
 public class DataSeeder
@@ -21,9 +23,10 @@ public class DataSeeder
             Console.WriteLine("Генерируем тестовые данные...");
 
             var userFaker = new Faker<User>()
-                .RuleFor(u => u.Name, f => f.Name.FullName())
-                .RuleFor(u => u.Gender, f => f.Random.Int(0, 1))
-                .RuleFor(u => u.DateOfBirth, f => f.Date.Past(30, DateTime.UtcNow.AddYears(-18)).ToUniversalTime())
+                    .CustomInstantiator(f => new User(
+                        new FullName(f.Name.FirstName(), f.Name.LastName()),
+                        f.PickRandom<Gender>(),
+                        f.Date.Past(30, DateTime.UtcNow.AddYears(-18)).ToUniversalTime()))
                 .RuleFor(u => u.LastVisit, f => f.Date.Recent(7).ToUniversalTime())
                 .RuleFor(u => u.Online, f => f.Random.Bool(0.3f));
 
@@ -34,7 +37,7 @@ public class DataSeeder
             var friendFaker = new Faker<Friend>()
                 .RuleFor(f => f.FromUserId, f => f.PickRandom(users).UserId)
                 .RuleFor(f => f.ToUserId, (f, ctx) => f.PickRandom(users.Where(u => u.UserId != ctx.FromUserId)).UserId)
-                .RuleFor(f => f.Status, f => f.Random.Int(0, 2))
+                .RuleFor(f => f.Status, f => f.PickRandom<FriendshipStatus>())
                 .RuleFor(f => f.SendDate, f => f.Date.Recent(30).ToUniversalTime());
 
             var friends = friendFaker.Generate(80)

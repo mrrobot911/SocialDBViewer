@@ -2,6 +2,7 @@ namespace SocialDBViewer.Infrastructure.Data;
 
 using Microsoft.EntityFrameworkCore;
 using SocialDBViewer.Domain.Entities;
+using SocialDBViewer.Domain.ValueObjects;
 
 public class SocialDbContext : DbContext
 {
@@ -21,7 +22,12 @@ public class SocialDbContext : DbContext
         modelBuilder.Entity<User>(e =>
         {
             e.HasKey(u => u.UserId);
-            e.Property(u => u.Name).IsRequired().HasMaxLength(100);
+            e.Property(u => u.Name)
+                    .HasConversion(
+                        v => v.Full,
+                        v => new FullName(v))
+                    .IsRequired()
+                    .HasMaxLength(101);
             e.Property(u => u.DateOfBirth).IsRequired();
             e.Property(u => u.LastVisit).IsRequired();
             e.Property(u => u.Online).IsRequired();
