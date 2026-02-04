@@ -22,7 +22,9 @@ public class MessageRepository : IMessageRepository
         }
 
         return await _context.Messages
+            .AsNoTracking()
             .Where(m => authorIds.Contains(m.AuthorId) && m.SendDate > sinceDate)
+            .OrderByDescending(m => m.SendDate)
             .ToListAsync();
     }
 }

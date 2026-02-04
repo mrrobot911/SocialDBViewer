@@ -1,14 +1,23 @@
 namespace SocialDBViewer.Application.DependencyInjection;
 
+using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
-using SocialDBViewer.Application.Interfaces;
-using SocialDBViewer.Application.Services;
+using SocialDBViewer.Application.Common;
+using SocialDBViewer.Application.Common.Abstractions;
+using SocialDBViewer.Application.Features.UserContext.Dtos;
+using SocialDBViewer.Application.Features.UserContext.Queries;
+using SocialDBViewer.Application.Features.UserContext.Validators;
 
 public static class ApplicationServiceConfiguration
 {
     public static IServiceCollection AddApplicationServices(this IServiceCollection services)
     {
-        services.AddScoped<ISocialService, SocialService>();
+        services.AddScoped<IApplicationMediator, ApplicationMediator>();
+
+        services.AddScoped<IRequestHandler<GetUserContextQuery, UserContextDto?>, GetUserContextQueryHandler>();
+
+        services.AddValidatorsFromAssemblyContaining<GetUserContextQueryValidator>();
+
         return services;
     }
 }

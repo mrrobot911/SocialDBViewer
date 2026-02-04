@@ -28,6 +28,8 @@ public class SocialDbContext : DbContext
                         v => new FullName(v))
                     .IsRequired()
                     .HasMaxLength(101);
+            e.HasIndex(u => u.Name)
+                    .HasDatabaseName("ix_users_name");
             e.Property(u => u.DateOfBirth).IsRequired();
             e.Property(u => u.LastVisit).IsRequired();
             e.Property(u => u.Online).IsRequired();
@@ -37,6 +39,12 @@ public class SocialDbContext : DbContext
         modelBuilder.Entity<Friend>(e =>
         {
             e.HasKey(f => new { f.FromUserId, f.ToUserId });
+            e.HasIndex(f => new { f.ToUserId, f.Status, f.SendDate })
+                    .HasDatabaseName("ix_friends_to_status_date");
+            e.HasIndex(f => new { f.Status, f.FromUserId, f.ToUserId })
+                    .HasDatabaseName("ix_friends_status_from_to");
+            e.HasIndex(f => new { f.Status, f.ToUserId, f.FromUserId })
+                    .HasDatabaseName("ix_friends_status_to_from");
             e.Property(f => f.Status).IsRequired();
             e.Property(f => f.SendDate).IsRequired();
         });

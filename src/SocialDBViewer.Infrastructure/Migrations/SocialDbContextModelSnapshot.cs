@@ -39,6 +39,15 @@ namespace SocialDBViewer.Infrastructure.Migrations
 
                     b.HasKey("FromUserId", "ToUserId");
 
+                    b.HasIndex("Status", "FromUserId", "ToUserId")
+                        .HasDatabaseName("ix_friends_status_from_to");
+
+                    b.HasIndex("Status", "ToUserId", "FromUserId")
+                        .HasDatabaseName("ix_friends_status_to_from");
+
+                    b.HasIndex("ToUserId", "Status", "SendDate")
+                        .HasDatabaseName("ix_friends_to_status_date");
+
                     b.ToTable("Friends");
                 });
 
@@ -96,6 +105,9 @@ namespace SocialDBViewer.Infrastructure.Migrations
                         .HasColumnType("boolean");
 
                     b.HasKey("UserId");
+
+                    b.HasIndex("Name")
+                        .HasDatabaseName("ix_users_name");
 
                     b.ToTable("Users");
                 });

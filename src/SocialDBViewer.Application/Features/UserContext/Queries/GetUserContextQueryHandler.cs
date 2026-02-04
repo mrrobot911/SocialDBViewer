@@ -1,16 +1,17 @@
-namespace SocialDBViewer.Application.Services;
+namespace SocialDBViewer.Application.Features.UserContext.Queries;
 
-using SocialDBViewer.Application.Dtos;
+using SocialDBViewer.Application.Common.Abstractions;
+using SocialDBViewer.Application.Features.UserContext.Dtos;
 using SocialDBViewer.Application.Interfaces;
 using SocialDBViewer.Domain.Entities;
 
-public class SocialService : ISocialService
+public class GetUserContextQueryHandler : IRequestHandler<GetUserContextQuery, UserContextDto?>
 {
     private readonly IUserRepository _userRepository;
     private readonly IFriendRepository _friendRepository;
     private readonly IMessageRepository _messageRepository;
 
-    public SocialService(
+    public GetUserContextQueryHandler(
         IUserRepository userRepository,
         IFriendRepository friendRepository,
         IMessageRepository messageRepository)
@@ -20,9 +21,9 @@ public class SocialService : ISocialService
         _messageRepository = messageRepository;
     }
 
-    public async Task<UserContextDto?> GetUserContextAsync(string userName)
+    public async Task<UserContextDto?> Handle(GetUserContextQuery request, CancellationToken ct = default)
     {
-        var user = await _userRepository.GetUserByNameAsync(userName);
+        var user = await _userRepository.GetUserByNameAsync(request.UserName);
         if (user is null)
         {
             return null;

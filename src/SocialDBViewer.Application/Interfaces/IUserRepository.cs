@@ -1,6 +1,6 @@
 namespace SocialDBViewer.Application.Interfaces;
 
-using SocialDBViewer.Application.Dtos;
+using SocialDBViewer.Application.Features.UserContext.Dtos;
 using SocialDBViewer.Domain.Entities;
 
 public interface IUserRepository

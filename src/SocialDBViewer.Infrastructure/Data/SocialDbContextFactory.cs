@@ -11,7 +11,7 @@ public class SocialDbContextFactory
         var optionsBuilder = new DbContextOptionsBuilder<SocialDbContext>();
 
         optionsBuilder.UseNpgsql(
-            "Host=localhost;Port=5432;Database=SocialDB;Username=postgres;Password=postgres");
+            "Host=localhost;Port=5432;Database=SocialDB;Username=postgres;Password=Aa1234!");
 
         return new SocialDbContext(optionsBuilder.Options);
     }

@@ -18,6 +18,7 @@ public class FriendRepository : IFriendRepository
     public async Task<List<int>> GetFriendIdsAsync(int userId)
     {
         return await _context.Friends
+            .AsNoTracking()
             .Where(f => (f.FromUserId == userId || f.ToUserId == userId) && f.Status == FriendshipStatus.Accepted)
             .Select(f => f.FromUserId == userId ? f.ToUserId : f.FromUserId)
             .Distinct()
@@ -27,6 +28,7 @@ public class FriendRepository : IFriendRepository
     public async Task<List<Friend>> GetFriendshipOffersAsync(int userId, DateTime sinceDate)
     {
         return await _context.Friends
+            .AsNoTracking()
             .Where(f => f.ToUserId == userId && f.Status == FriendshipStatus.Pending && f.SendDate > sinceDate)
             .ToListAsync();
     }
@@ -34,6 +36,7 @@ public class FriendRepository : IFriendRepository
     public async Task<List<Friend>> GetSubscriberRequestsAsync(int userId)
     {
         return await _context.Friends
+            .AsNoTracking()
             .Where(f => f.ToUserId == userId && (f.Status == FriendshipStatus.Pending || f.Status == FriendshipStatus.Requested))
             .ToListAsync();
     }

@@ -1,4 +1,4 @@
-namespace SocialDBViewer.Application.Dtos;
+namespace SocialDBViewer.Application.Features.UserContext.Dtos;
 
 public record NewsDto(
     int AuthorId,

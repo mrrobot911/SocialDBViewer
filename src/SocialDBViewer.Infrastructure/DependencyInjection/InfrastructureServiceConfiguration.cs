@@ -3,7 +3,6 @@ namespace SocialDBViewer.Infrastructure.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Npgsql.EntityFrameworkCore.PostgreSQL;
 using SocialDBViewer.Application.Interfaces;
 using SocialDBViewer.Infrastructure.Data;
 using SocialDBViewer.Infrastructure.Repositories;
@@ -22,6 +21,8 @@ public static class InfrastructureServiceConfiguration
 
         services.AddScoped<DataSeeder>();
         services.AddScoped<DatabaseInitializer>();
+
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         return services;
     }

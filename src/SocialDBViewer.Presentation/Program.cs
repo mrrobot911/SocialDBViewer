@@ -2,8 +2,9 @@
 
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using SocialDBViewer.Application.Common.Abstractions;
 using SocialDBViewer.Application.DependencyInjection;
-using SocialDBViewer.Application.Interfaces;
+using SocialDBViewer.Application.Features.UserContext.Queries;
 using SocialDBViewer.Infrastructure.DependencyInjection;
 using SocialDBViewer.Infrastructure.Services;
 using SocialDBViewer.Presentation.Views;
@@ -39,12 +40,13 @@ internal static class Program
         var initializer = scope.ServiceProvider.GetRequiredService<DatabaseInitializer>();
         await initializer.InitializeAsync();
 
-        var service = scope.ServiceProvider.GetRequiredService<ISocialService>();
+        var mediator = scope.ServiceProvider.GetRequiredService<IApplicationMediator>();
         var view = scope.ServiceProvider.GetRequiredService<UserView>();
 
         try
         {
-            var context = await service.GetUserContextAsync(username);
+            var query = new GetUserContextQuery { UserName = username };
+            var context = await mediator.Send(query);
 
             if (context is null)
             {

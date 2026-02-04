@@ -1,7 +1,7 @@
 namespace SocialDBViewer.Infrastructure.Repositories;
 
 using Microsoft.EntityFrameworkCore;
-using SocialDBViewer.Application.Dtos;
+using SocialDBViewer.Application.Features.UserContext.Dtos;
 using SocialDBViewer.Application.Interfaces;
 using SocialDBViewer.Domain.Entities;
 using SocialDBViewer.Domain.ValueObjects;
@@ -19,6 +19,7 @@ public class UserRepository : IUserRepository
     public async Task<User?> GetUserByNameAsync(string userName)
     {
         return await _context.Users
+            .AsNoTracking()
             .FirstOrDefaultAsync(u => u.Name == new FullName(userName));
     }
 
@@ -35,6 +36,7 @@ public class UserRepository : IUserRepository
         }
 
         return await _context.Users
+            .AsNoTracking()
             .Where(u => userIds.Contains(u.UserId))
             .Select(u => new UserInfoDto(
                 u.UserId,

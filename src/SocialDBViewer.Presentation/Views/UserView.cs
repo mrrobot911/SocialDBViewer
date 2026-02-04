@@ -1,6 +1,6 @@
 namespace SocialDBViewer.Presentation.Views;
 
-using SocialDBViewer.Application.Dtos;
+using SocialDBViewer.Application.Features.UserContext.Dtos;
 
 public class UserView
 {

@@ -22,6 +22,8 @@ public class DataSeeder
         {
             Console.WriteLine("Генерируем тестовые данные...");
 
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+
             var userFaker = new Faker<User>()
                     .CustomInstantiator(f => new User(
                         new FullName(f.Name.FirstName(), f.Name.LastName()),
@@ -45,9 +47,6 @@ public class DataSeeder
                 .Select(g => g.First())
                 .ToList();
 
-            await _context.Friends.AddRangeAsync(friends);
-            await _context.SaveChangesAsync();
-
             var messageFaker = new Faker<Message>()
                 .RuleFor(m => m.AuthorId, f => f.PickRandom(users).UserId)
                 .RuleFor(m => m.SendDate, f => f.Date.Recent(15).ToUniversalTime())
@@ -55,14 +54,19 @@ public class DataSeeder
                 .RuleFor(m => m.Likes, f => f.Make(f.Random.Int(0, 6), () => f.PickRandom(users).UserId).ToList());
 
             var messages = messageFaker.Generate(120);
+
+            await _context.Friends.AddRangeAsync(friends);
             await _context.Messages.AddRangeAsync(messages);
+
             await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
 
             Console.WriteLine("Тестовые данные сгенерированы.");
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Ошибка сеяния данных: {ex.Message}");
+            Console.WriteLine($"Ошибка наполнения базы данных: {ex.Message}");
+            throw;
         }
     }
 }
