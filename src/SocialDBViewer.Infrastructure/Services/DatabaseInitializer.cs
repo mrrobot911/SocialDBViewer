@@ -15,7 +15,7 @@ public class DatabaseInitializer
         _seeder = seeder;
     }
 
-    public async Task InitializeAsync()
+    public async Task InitializeAsync(CancellationToken ct = default)
     {
         await _context.Database.MigrateAsync();
 

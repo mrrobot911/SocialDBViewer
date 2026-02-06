@@ -14,7 +14,7 @@ public class MessageRepository : IMessageRepository
         _context = context;
     }
 
-    public async Task<List<Message>> GetMessagesByAuthorIdsAsync(List<int> authorIds, DateTime sinceDate)
+    public async Task<List<Message>> GetMessagesByAuthorIdsAsync(List<int> authorIds, DateTime sinceDate, CancellationToken ct = default)
     {
         if (authorIds.Count == 0)
         {

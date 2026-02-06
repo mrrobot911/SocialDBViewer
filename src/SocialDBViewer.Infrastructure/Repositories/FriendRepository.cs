@@ -15,7 +15,7 @@ public class FriendRepository : IFriendRepository
         _context = context;
     }
 
-    public async Task<List<int>> GetFriendIdsAsync(int userId)
+    public async Task<List<int>> GetFriendIdsAsync(int userId, CancellationToken ct = default)
     {
         return await _context.Friends
             .AsNoTracking()
@@ -25,7 +25,7 @@ public class FriendRepository : IFriendRepository
             .ToListAsync();
     }
 
-    public async Task<List<Friend>> GetFriendshipOffersAsync(int userId, DateTime sinceDate)
+    public async Task<List<Friend>> GetFriendshipOffersAsync(int userId, DateTime sinceDate, CancellationToken ct = default)
     {
         return await _context.Friends
             .AsNoTracking()
@@ -33,7 +33,7 @@ public class FriendRepository : IFriendRepository
             .ToListAsync();
     }
 
-    public async Task<List<Friend>> GetSubscriberRequestsAsync(int userId)
+    public async Task<List<Friend>> GetSubscriberRequestsAsync(int userId, CancellationToken ct = default)
     {
         return await _context.Friends
             .AsNoTracking()

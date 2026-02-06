@@ -3,7 +3,9 @@ namespace SocialDBViewer.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using SocialDBViewer.Application.Features.UserContext.Dtos;
 using SocialDBViewer.Application.Interfaces;
+using SocialDBViewer.Domain.Common;
 using SocialDBViewer.Domain.Entities;
+using SocialDBViewer.Domain.Exceptions;
 using SocialDBViewer.Domain.ValueObjects;
 using SocialDBViewer.Infrastructure.Data;
 
@@ -16,19 +18,33 @@ public class UserRepository : IUserRepository
         _context = context;
     }
 
-    public async Task<User?> GetUserByNameAsync(string userName)
+    public async Task<Result<User>> GetUserByNameAsync(string userName, CancellationToken ct = default)
     {
-        return await _context.Users
-            .AsNoTracking()
-            .FirstOrDefaultAsync(u => u.Name == new FullName(userName));
+        var nameResult = FullName.Create(userName);
+
+        if (nameResult.IsFailure)
+        {
+            return Result<User>.Failure(nameResult.Error);
+        }
+
+        var user = await _context.Users
+                .AsNoTracking()
+                .FirstOrDefaultAsync(u => u.Name == nameResult.Value);
+
+        if (user is null)
+        {
+            return Result<User>.Failure(UserErrors.NotFound(userName));
+        }
+
+        return Result<User>.Success(user);
     }
 
-    public async Task<User?> GetUserByIdAsync(int userId)
+    public async Task<User?> GetUserByIdAsync(int userId, CancellationToken ct = default)
     {
         return await _context.Users.FindAsync(userId);
     }
 
-    public async Task<List<UserInfoDto>> GetUsersByIdsAsync(List<int> userIds)
+    public async Task<List<UserInfoDto>> GetUsersByIdsAsync(List<int> userIds, CancellationToken ct = default)
     {
         if (userIds.Count == 0)
         {

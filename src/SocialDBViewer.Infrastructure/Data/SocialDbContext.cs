@@ -25,7 +25,7 @@ public class SocialDbContext : DbContext
             e.Property(u => u.Name)
                     .HasConversion(
                         v => v.Full,
-                        v => new FullName(v))
+                        v => FullName.UnsafeCreate(v))
                     .IsRequired()
                     .HasMaxLength(101);
             e.HasIndex(u => u.Name)

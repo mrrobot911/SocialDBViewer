@@ -1,6 +1,8 @@
 namespace SocialDBViewer.Domain.ValueObjects;
 
 using System.Text.RegularExpressions;
+using SocialDBViewer.Domain.Common;
+using SocialDBViewer.Domain.Exceptions;
 
 public sealed record FullName
 {
@@ -8,97 +10,114 @@ public sealed record FullName
     private const int MinWordLength = 1;
     private const int MaxTotalWords = 2;
 
-    public FullName(string firstName, string lastName)
+    private FullName(string firstName, string lastName)
     {
-        ValidateNamePart(firstName, "Имя");
-        ValidateNamePart(lastName, "Фамилия");
-        FirstName = firstName.Trim();
-        LastName = lastName.Trim();
-        Full = $"{firstName} {lastName}";
+        FirstName = firstName;
+        LastName = lastName;
+        Full = $"{firstName} {lastName}".Trim();
     }
 
-    public FullName(string fullName)
+    public string FirstName { get; }
+
+    public string LastName { get; }
+
+    public string Full { get; }
+
+    public static Result<FullName> Create(string firstName, string lastName)
+    {
+        var errors = new List<Error>();
+
+        if (!IsValidNamePart(firstName, out var err1))
+        {
+            errors.Add(err1 ?? UserErrors.InvalidName("First name", firstName, "invalid format"));
+        }
+
+        if (!IsValidNamePart(lastName, out var err2))
+        {
+            errors.Add(err2 ?? UserErrors.InvalidName("Last name", lastName, "invalid format"));
+        }
+
+        if (errors.Any())
+        {
+            return Result<FullName>.Failure(Error.Aggregate(errors));
+        }
+
+        return Result<FullName>.Success(new FullName(firstName.Trim(), lastName.Trim()));
+    }
+
+    public static Result<FullName> Create(string fullName)
     {
         if (string.IsNullOrWhiteSpace(fullName))
         {
-            throw new ArgumentException("Имя не может быть пустым", nameof(fullName));
+            return Result<FullName>.Failure(
+                UserErrors.InvalidName("Full name", fullName, "cannot be empty"));
         }
 
         var parts = fullName.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
         if (parts.Length == 0 || parts.Length > MaxTotalWords)
         {
-            throw new ArgumentException($"Имя должно содержать от 1 до {MaxTotalWords} слов", nameof(fullName));
+            return Result<FullName>.Failure(
+                UserErrors.InvalidName("Full name", fullName, $"must contain 1 to {MaxTotalWords} words"));
         }
 
-        ValidateNamePart(parts[0], "Имя");
-        string? lastName = parts.Length > 1 ? parts[1] : null;
-        if (lastName != null)
-        {
-            ValidateNamePart(lastName, "Фамилия");
-        }
-
-        FirstName = parts[0].Trim();
-        LastName = lastName?.Trim();
-        Full = lastName == null ? parts[0] : $"{parts[0]} {lastName}";
+        return Create(parts[0], parts.Length > 1 ? parts[1] : string.Empty);
     }
 
-    public string FirstName { get; private set; }
-
-    public string? LastName { get; private set; }
-
-    public string Full { get; private set; }
-
-    public bool Contains(string searchTerm, StringComparison comparison = StringComparison.OrdinalIgnoreCase)
+    public static FullName UnsafeCreate(string fullNameFromDb)
     {
-        if (string.IsNullOrWhiteSpace(searchTerm))
+        if (string.IsNullOrWhiteSpace(fullNameFromDb))
         {
-            return false;
+            return new FullName("Unknown", string.Empty);
         }
 
-        return FirstName.Contains(searchTerm, comparison) ||
-               (LastName?.Contains(searchTerm, comparison) ?? false);
+        var parts = fullNameFromDb.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+        string first = parts.Length > 0 ? parts[0] : string.Empty;
+        string last = parts.Length > 1 ? string.Join(" ", parts.Skip(1)) : string.Empty;
+
+        return new FullName(first, last);
     }
 
-    public override string ToString() => Full;
-
-    public void Deconstruct(out string firstName, out string? lastName)
+    private static bool IsValidNamePart(string? namePart, out Error? error)
     {
-        firstName = FirstName;
-        lastName = LastName;
-    }
-
-    private static void ValidateNamePart(string? namePart, string fieldName, bool isOptional = false)
-    {
-        if (isOptional && namePart == null)
-        {
-            return;
-        }
+        error = null;
 
         if (string.IsNullOrWhiteSpace(namePart))
         {
-            throw new ArgumentException($"{fieldName} не может быть пустым", fieldName);
+            error = UserErrors.InvalidName("Name part", namePart ?? string.Empty, "cannot be empty");
+            return false;
         }
 
         var trimmed = namePart.Trim();
 
         if (trimmed.Length < MinWordLength || trimmed.Length > MaxWordLength)
         {
-            throw new ArgumentException(
-                $"{fieldName} должно быть от {MinWordLength} до {MaxWordLength} символов",
-                fieldName);
+            error = UserErrors.InvalidName(
+                "Name part",
+                trimmed,
+                $"must be between {MinWordLength} and {MaxWordLength} characters");
+            return false;
         }
 
         if (!Regex.IsMatch(trimmed, @"^[\p{L}\s\-']+$"))
         {
-            throw new ArgumentException(
-                $"{fieldName} содержит недопустимые символы. Разрешены только буквы, дефис и апостроф",
-                fieldName);
+            error = UserErrors.InvalidName(
+                "Name part",
+                trimmed,
+                "contains invalid characters. Only letters, spaces, hyphens and apostrophes are allowed");
+            return false;
         }
 
         if (!trimmed.Any(char.IsLetter))
         {
-            throw new ArgumentException($"{fieldName} должно содержать хотя бы одну букву", fieldName);
+            error = UserErrors.InvalidName(
+                "Name part",
+                trimmed,
+                "must contain at least one letter");
+            return false;
         }
+
+        return true;
     }
 }

@@ -2,8 +2,9 @@ namespace SocialDBViewer.Application.Features.UserContext.Queries;
 
 using SocialDBViewer.Application.Common.Abstractions;
 using SocialDBViewer.Application.Features.UserContext.Dtos;
+using SocialDBViewer.Domain.Common;
 
-public class GetUserContextQuery : IQuery<UserContextDto?>
+public sealed class GetUserContextQuery : IQuery<Result<UserContextDto>>
 {
-    public string UserName { get; init; } = string.Empty;
+    public required string UserName { get; init; }
 }

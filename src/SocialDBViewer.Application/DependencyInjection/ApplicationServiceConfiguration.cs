@@ -7,6 +7,7 @@ using SocialDBViewer.Application.Common.Abstractions;
 using SocialDBViewer.Application.Features.UserContext.Dtos;
 using SocialDBViewer.Application.Features.UserContext.Queries;
 using SocialDBViewer.Application.Features.UserContext.Validators;
+using SocialDBViewer.Domain.Common;
 
 public static class ApplicationServiceConfiguration
 {
@@ -14,7 +15,7 @@ public static class ApplicationServiceConfiguration
     {
         services.AddScoped<IApplicationMediator, ApplicationMediator>();
 
-        services.AddScoped<IRequestHandler<GetUserContextQuery, UserContextDto?>, GetUserContextQueryHandler>();
+        services.AddScoped<IRequestHandler<GetUserContextQuery, Result<UserContextDto>>, GetUserContextQueryHandler>();
 
         services.AddValidatorsFromAssemblyContaining<GetUserContextQueryValidator>();
 

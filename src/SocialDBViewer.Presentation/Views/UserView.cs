@@ -6,8 +6,6 @@ public class UserView
 {
     public void Display(UserContextDto context)
     {
-        Console.Clear();
-
         PrintSection("ИНФОРМАЦИЯ О ПОЛЬЗОВАТЕЛЕ", ConsoleColor.DarkBlue, () =>
         {
             if (context.User is null)
@@ -58,6 +56,7 @@ public class UserView
         Console.ForegroundColor = ConsoleColor.White;
         Console.WriteLine($"\n  === {title} ===");
         Console.ResetColor();
+        Console.WriteLine();
         action();
         Console.WriteLine();
     }

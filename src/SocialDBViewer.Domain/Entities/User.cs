@@ -1,23 +1,25 @@
 namespace SocialDBViewer.Domain.Entities;
 
+using SocialDBViewer.Domain.Common;
 using SocialDBViewer.Domain.Enums;
+using SocialDBViewer.Domain.Exceptions;
 using SocialDBViewer.Domain.ValueObjects;
 
 public sealed class User
 {
-    public User(FullName name, Gender gender, DateTime date)
+    private User()
     {
-        Name = name ?? throw new ArgumentNullException(nameof(name));
+        Name = null!; // EF placeholder
+    }
+
+    private User(FullName name, Gender gender, DateTime dateOfBirth)
+    {
+        Name = name;
         Gender = gender;
-        SetDateOfBirth(date);
+        DateOfBirth = dateOfBirth;
         LastVisit = DateTime.UtcNow;
         Online = false;
     }
-
-    private User()
-    {
-        Name = null!;
-    } // for EF core;
 
     public int UserId { get; private set; }
 
@@ -31,23 +33,64 @@ public sealed class User
 
     public bool Online { get; private set; }
 
-    public void UpdateName(string firstName, string lastName)
+    public static Result<User> Create(string fullName, Gender gender, DateTime dateOfBirth)
     {
-        Name = new FullName(firstName, lastName);
+        var nameResult = FullName.Create(fullName);
+        if (nameResult.IsFailure)
+        {
+            return Result<User>.Failure(nameResult.Error);
+        }
+
+        var birthResult = ValidateBirthDate(dateOfBirth);
+        if (birthResult.IsFailure)
+        {
+            return Result<User>.Failure(birthResult.Error);
+        }
+
+        return Result<User>.Success(new User(nameResult.Value, gender, birthResult.Value));
     }
 
-    private void SetDateOfBirth(DateTime dateOfBirth)
+    public static Result<User> Create(string firstName, string lastName, Gender gender, DateTime dateOfBirth)
+    {
+        var nameResult = FullName.Create(firstName, lastName);
+        if (nameResult.IsFailure)
+        {
+            return Result<User>.Failure(nameResult.Error);
+        }
+
+        var birthResult = ValidateBirthDate(dateOfBirth);
+        if (birthResult.IsFailure)
+        {
+            return Result<User>.Failure(birthResult.Error);
+        }
+
+        return Result<User>.Success(new User(nameResult.Value, gender, birthResult.Value));
+    }
+
+    public Result UpdateName(string firstName, string lastName)
+    {
+        var nameResult = FullName.Create(firstName, lastName);
+        if (nameResult.IsFailure)
+        {
+            return Result.Failure(nameResult.Error);
+        }
+
+        Name = nameResult.Value;
+        return Result.Success();
+    }
+
+    private static Result<DateTime> ValidateBirthDate(DateTime dateOfBirth)
     {
         if (dateOfBirth > DateTime.UtcNow.AddYears(-5))
         {
-            throw new ArgumentException("Некорректная дата рождения", nameof(dateOfBirth));
+            return Result<DateTime>.Failure(UserErrors.InvalidBirthDate(dateOfBirth));
         }
 
         if (dateOfBirth < DateTime.UtcNow.AddYears(-120))
         {
-            throw new ArgumentException("Некорректная дата рождения", nameof(dateOfBirth));
+            return Result<DateTime>.Failure(UserErrors.InvalidBirthDate(dateOfBirth));
         }
 
-        DateOfBirth = dateOfBirth;
+        return Result<DateTime>.Success(dateOfBirth);
     }
 }
