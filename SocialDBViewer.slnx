@@ -5,4 +5,7 @@
     <Project Path="src/SocialDBViewer.Infrastructure/SocialDBViewer.Infrastructure.csproj" />
     <Project Path="src/SocialDBViewer.Presentation/SocialDBViewer.Presentation.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SocialDBViewer.Tests/SocialDBViewer.Tests.csproj" />
+  </Folder>
 </Solution>

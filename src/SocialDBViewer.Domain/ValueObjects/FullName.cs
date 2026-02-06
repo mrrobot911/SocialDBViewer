@@ -32,11 +32,6 @@ public sealed record FullName
             errors.Add(err1 ?? UserErrors.InvalidName("First name", firstName, "invalid format"));
         }
 
-        if (!IsValidNamePart(lastName, out var err2))
-        {
-            errors.Add(err2 ?? UserErrors.InvalidName("Last name", lastName, "invalid format"));
-        }
-
         if (errors.Any())
         {
             return Result<FullName>.Failure(Error.Aggregate(errors));
