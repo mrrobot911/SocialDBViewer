@@ -19,7 +19,7 @@ public class UserView
                 age--;
             }
 
-            Console.WriteLine($"Привет, {context.User.Name}!");
+            Console.WriteLine($"Привет, {context.User.Name.Full}!");
             Console.WriteLine($"Возраст: {age} лет");
             Console.WriteLine($"Последний визит: {context.User.LastVisit:dd.MM.yyyy HH:mm}");
         });
